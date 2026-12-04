@@ -157,12 +157,12 @@ function Panel() {
       h(FormSwitchRow, { label: "Include plugin settings", subLabel: "May include passwords, tokens or API keys saved in plugins", value: !!store.withSettings, onValueChange: v => { store.withSettings = v; } })),
     h(FormSection, { title: "Backup" },
       row("Send backup file to channel", "Download it from the message to keep a copy", uploadBackup),
-      row("Copy backup to clipboard", "Works without a channel", async () => {
+      row("Copy backup to clipboard", "Works without a channel", async function () {
         const b = await buildBackup(); clipboard.setString(JSON.stringify(b)); toast(`Copied ${count(b)} plugins`);
       })),
     h(FormSection, { title: "Restore" },
       row("Import latest backup from channel", "To use a saved file, upload it to the channel first", importFromChannel),
-      row("Import from clipboard", "Copy the backup text first, then tap", async () => confirmRestore(parse(await clipboard.getString())))),
+      row("Import from clipboard", "Copy the backup text first, then tap", async function () { confirmRestore(parse(await clipboard.getString())); })),
     h(FormText, { style: { padding: 16 } }, store.report ?? ""));
 }
 
