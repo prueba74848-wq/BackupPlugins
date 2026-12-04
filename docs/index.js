@@ -1,9 +1,14 @@
 (function (exports) {
-const { metro, plugins: vdp, storage: vds, plugin, ui } = vendetta;
-const { React, ReactNative: RN, clipboard } = metro.common;
-const { FormSection, FormRow, FormSwitchRow, FormInput, FormText } = ui.components.Forms;
-const store = plugin.storage;
-const h = React.createElement;
+let metro, vdp, vds, plugin, ui, React, RN, clipboard, FormSection, FormRow, FormSwitchRow, FormInput, FormText, store, h;
+// resolved on first use, so a missing API shows an error in settings instead of blocking enable
+function init() {
+  if (h) return;
+  ({ metro, plugins: vdp, storage: vds, plugin, ui } = vendetta);
+  ({ React, ReactNative: RN, clipboard } = metro.common);
+  ({ FormSection, FormRow, FormSwitchRow, FormInput, FormText } = ui.components.Forms);
+  store = plugin.storage;
+  h = React.createElement;
+}
 const API = "https://discord.com/api/v9";
 const PREFIX = "kettu-plugin-backup";
 let busy = false;
@@ -139,7 +144,7 @@ async function run(fn) {
   finally { busy = false; }
 }
 
-function Settings() {
+function Panel() {
   vds.useProxy(store);
   const row = (label, subLabel, fn) => h(FormRow, { label, subLabel, onPress: () => run(fn) });
   return h(RN.ScrollView, null,
@@ -159,6 +164,14 @@ function Settings() {
       row("Import latest backup from channel", "To use a saved file, upload it to the channel first", importFromChannel),
       row("Import from clipboard", "Copy the backup text first, then tap", async () => confirmRestore(parse(await clipboard.getString())))),
     h(FormText, { style: { padding: 16 } }, store.report ?? ""));
+}
+
+function Settings() {
+  try { init(); return h(Panel); }
+  catch (e) {
+    const c = vendetta.metro.common;
+    return c.React.createElement(c.ReactNative.Text, { style: { color: "red", padding: 16 }, selectable: true }, "Plugin Backup error: " + (e?.stack ?? e));
+  }
 }
 
 exports.onLoad = () => {};
