@@ -1,0 +1,14 @@
+{
+  "name": "Plugin Backup",
+  "description": "Back up your installed plugins to a file and reinstall them all from it",
+  "authors": [
+    {
+      "name": "prueba74848-wq"
+    }
+  ],
+  "main": "index.js",
+  "hash": "589ee7686bd7de5740a5067365f931d24164f01fa384aed469a79d7816ea797b",
+  "vendetta": {
+    "icon": "ic_download_24px"
+  }
+}
